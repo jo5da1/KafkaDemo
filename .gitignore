@@ -5,24 +5,6 @@ todo/
 .mvn/
 target/
 docker/data
-docker/postgres/data
-docker/postgres/db
-docker/postgres/log
-docker/map_osm
-**/postgres/data
-**/_postgres/data
 
 
-*.osm
-
-local*/
-
-**/.terraform
-**/.terraform*
-
-.terraform/
-.terraform*
-
-*.tfstate
-*.tfstate.backup
 

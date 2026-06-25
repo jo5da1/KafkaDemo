@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package com.joda.demo.event.proto;
+
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+option java_package = "com.joda.demo.event.proto";
+option java_outer_classname = "UserActivityProto";
+
+enum ActivityType {
+  ACTIVITY_TYPE_UNSPECIFIED = 0;
+  LOGIN = 1;
+  LOGOUT = 2;
+  VIEW_PAGE = 3;
+}
+
+enum ActivityStatus {
+  ACTIVITY_STATUS_UNSPECIFIED = 0;
+  SUCCESS = 1;
+  FAILURE = 2;
+}
+
+message UserActivity {
+  string activity_id = 1;
+  string user_id = 2;
+  ActivityType activity_type = 3;
+  string resource = 4;
+  string ip_address = 5;
+  google.protobuf.Timestamp timestamp = 6;
+  ActivityStatus status = 7;
+}

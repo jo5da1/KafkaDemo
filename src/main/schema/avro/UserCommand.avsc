@@ -1,0 +1,38 @@
+{
+  "type": "record",
+  "name": "UserCommand",
+  "namespace": "com.joda.demo.event.avro",
+  "fields": [
+    {
+      "name": "commandId",
+      "type": "string"
+    },
+    {
+      "name": "commandType",
+      "type": "string"
+    },
+    {
+      "name": "targetId",
+      "type": "string"
+    },
+    {
+      "name": "requestedBy",
+      "type": "string"
+    },
+    {
+      "name": "timestamp",
+      "type": "long"
+    },
+    {
+      "name": "correlationId",
+      "type": "string"
+    },
+    {
+      "name": "payload",
+      "type": {
+        "type": "map",
+        "values": "string"
+      }
+    }
+  ]
+}

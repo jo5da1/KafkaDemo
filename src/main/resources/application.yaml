@@ -1,0 +1,36 @@
+kafka:
+  topics:
+    action: kafka.topic.action
+    activity: kafka.topic.activity
+    command: kafka.topic.command
+    notification: kafka.topic.notification
+    operation: kafka.topic.operation
+    request: kafka.topic.request
+    proto:
+      user.activity: kafka.topic.proto.user.activity
+      user.operation: kafka.topic.proto.user.operation
+    avro:
+      user.command: kafka.topic.avro.user.command
+      user.request: kafka.topic.avro.user.request
+  schema-registry.url: http://localhost:8081
+
+spring:
+  application:
+    name: KafkaDemo
+  kafka:
+    bootstrap-servers: PLAINTEXT://localhost:9093
+    group-id: kafka-demo
+    properties:
+      security.protocol: PLAINTEXT
+      schema.registry.url: http://localhost:8081
+    producer:
+      #value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      client-id: kafka-demo
+      properties:
+        schema.registry.url: http://localhost:8081
+    consumer:
+      group-id: kafka-demo
+      properties:
+        schema.registry.url: http://localhost:8081
+
+# spring.kafka.producer.value-serializer=org.springframework.kafka.support.serializer.JsonSerializer

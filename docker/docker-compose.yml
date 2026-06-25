@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:8.1.3
+    hostname: kafka
+    container_name: kafka
+    ports:
+      - "${EXTERNAL_KAFKA_PORT:-9093}:${EXTERNAL_KAFKA_PORT:-9093}"
+    expose:
+      - "9092"
+    environment:
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:29093"
+
+      KAFKA_LISTENERS: >
+        INTERNAL://0.0.0.0:9092,
+        EXTERNAL://0.0.0.0:${EXTERNAL_KAFKA_PORT:-9093},
+        CONTROLLER://0.0.0.0:29093
+
+      KAFKA_ADVERTISED_LISTENERS: >
+        INTERNAL://kafka:9092,
+        EXTERNAL://${DOCKER_MACHINE_IP:-localhost}:${EXTERNAL_KAFKA_PORT:-9093}
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: >
+        INTERNAL:PLAINTEXT,
+        EXTERNAL:PLAINTEXT,
+        CONTROLLER:PLAINTEXT
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  schema_registry:
+    image: confluentinc/cp-schema-registry:8.1.3
+    depends_on:
+      - kafka
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema_registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: "PLAINTEXT://kafka:9092"
+      SCHEMA_REGISTRY_DEBUG: "true"
+      SCHEMA_REGISTRY_AVRO_COMPATIBILITY_LEVEL: FULL
+    volumes:
+      - ./schemas:/etc/schemas/
+
+  init-kafka:
+    image: confluentinc/cp-kafka:8.1.3
+    depends_on:
+      - kafka
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      echo "Waiting for Kafka..."
+
+      cub kafka-ready -b kafka:9092 1 60
+
+      echo "Creating topics..."
+
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.action       --replication-factor 1 --partitions 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.activity     --replication-factor 1 --partitions 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.command      --replication-factor 1 --partitions 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.notification --replication-factor 1 --partitions 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.operation    --replication-factor 1 --partitions 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.request      --replication-factor 1 --partitions 1
+
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.proto.user.activity    --replication-factor 1 --partitions 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.proto.user.operation   --replication-factor 1 --partitions 1
+
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.avro.user.command      --replication-factor 1 --partitions 1
+      kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic kafka.topics.avro.user.request      --replication-factor 1 --partitions 1
+
+      echo "Topics:"
+      kafka-topics --bootstrap-server kafka:9092 --list
+
+volumes:
+  kafka-data:

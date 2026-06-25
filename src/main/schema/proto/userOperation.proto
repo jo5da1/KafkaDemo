@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package com.joda.demo.event.proto;
+
+option java_package = "com.joda.demo.event.proto";
+option java_multiple_files = true;
+option java_outer_classname = "UserOperationProto";
+
+// Type of operation being performed.
+enum OperationType {
+  OPERATION_TYPE_UNSPECIFIED = 0;
+  CREATE = 1;
+  UPDATE = 2;
+  DELETE = 3;
+  UPSERT = 4;
+}
+
+// Entity on which the operation is performed.
+enum EntityType {
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  ORDER = 1;
+  USER = 2;
+  PAYMENT = 3;
+  PRODUCT = 4;
+  INVENTORY = 5;
+  CUSTOMER = 6;
+}
+
+message UserOperation {
+  // Unique identifier for this operation event.
+  string operation_id = 1;
+
+  // Operation being performed.
+  OperationType operation_type = 2;
+
+  // Entity affected by the operation.
+  EntityType entity_type = 3;
+
+  // Business identifier of the entity.
+  string entity_id = 4;
+
+  // Service or component that performed the operation.
+  string performed_by = 5;
+
+  // Epoch timestamp in milliseconds.
+  int64 timestamp = 6;
+
+  // Human-readable description.
+  string description = 7;
+}
